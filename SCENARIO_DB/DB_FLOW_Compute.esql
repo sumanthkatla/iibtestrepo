@@ -1,0 +1,57 @@
+DECLARE FTP_LOC1 EXTERNAL CHARACTER '';
+DECLARE FTP_NAM1 EXTERNAL CHARACTER '';
+DECLARE FTP_LOC2 EXTERNAL CHARACTER '';
+DECLARE FTP_NAM2 EXTERNAL CHARACTER '';
+DECLARE Q_MANGER EXTERNAL CHARACTER '';
+DECLARE Q_NAME EXTERNAL CHARACTER '';
+DECLARE FTP_OUT EXTERNAL CHARACTER '';
+DECLARE FTP_NAME EXTERNAL CHARACTER '';
+
+CREATE COMPUTE MODULE DB_FLOW_Compute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE Finance_rec CHARACTER '';
+		DECLARE HR_rec CHARACTER '';
+		SET Finance_rec = InputRoot.JSON.Data.A;
+		SET HR_rec = InputRoot.JSON.Data.B;
+		CALL SP_GET_PROC_ARGUMENTS(InputRoot.JSON.Data,Environment.variable.Results[]);
+		SET OutputRoot.JSON.Data.Item[] =Environment.variable.Results[];
+		
+		SET Environment.Inputdata.Variable	= InputRoot.JSON.Data;
+--		SET OutputRoot.JSON.Data.Item[] =SELECT O.userId,O.id,O.title,O.completed FROM InputRoot.JSON.Data.Item[] AS O WHERE O.completed = 'false';
+--		SET	FAILURE_REC	= CARDINALITY(OutputRoot.JSON.Data.Item[]);
+		SET OutputLocalEnvironment.Destination.File.Directory	= FTP_LOC1;
+		SET OutputLocalEnvironment.Destination.File.Name =	FTP_NAM1;
+		PROPAGATE TO TERMINAL 'out';
+		
+		SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueManagerName = Q_MANGER;
+		SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueName = Q_NAME;
+		PROPAGATE TO TERMINAL 'out';
+		
+		
+		DECLARE Mobile_app CHARACTER '';
+		DECLARE FINANACE CHARACTER '';
+		SET Mobile_app = Environment.Inputdata.Variable.C;
+		SET FINANACE = Environment.Inputdata.Variable.D;
+		CALL SP_GET_PRODUCT_CONFIG(Environment.Inputdata.Variable,Environment.output.Results[]);
+		SET OutputRoot.JSON.Data.Item[] =Environment.output.Results[];
+		SET OutputLocalEnvironment.Destination.File.Directory	= FTP_OUT;
+		SET OutputLocalEnvironment.Destination.File.Name =	FTP_NAME;
+		PROPAGATE TO TERMINAL 'out';
+	END;
+	
+	
+	CREATE PROCEDURE SP_GET_PROC_ARGUMENTS(IN P_PRODUCT CHARACTER)
+	LANGUAGE DATABASE
+	DYNAMIC RESULT SETS 1
+	EXTERNAL NAME "SP_GET_PROC_ARGUMENTS";
+	
+	
+	CREATE PROCEDURE SP_GET_PRODUCT_CONFIG(IN P_PRODUCT CHARACTER)
+	LANGUAGE DATABASE
+	DYNAMIC RESULT SETS 1
+	EXTERNAL NAME "SP_GET_PRODUCT_CONFIG";
+	
+	
+	
+END MODULE;
