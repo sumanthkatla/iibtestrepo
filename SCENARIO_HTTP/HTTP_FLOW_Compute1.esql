@@ -1,0 +1,56 @@
+
+DECLARE QMAN_NAME EXTERNAL CHARACTER '';
+DECLARE Q_NAME1 EXTERNAL CHARACTER '';
+DECLARE Q_NAME2 EXTERNAL CHARACTER '';
+DECLARE Q_INNAME EXTERNAL CHARACTER '';
+DECLARE HTTP_URL EXTERNAL CHARACTER '';
+CREATE COMPUTE MODULE HTTP_FLOW_Compute1
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+--		SET Environment.Variable.user_details[1]	= Environment.Variable.user_INFO;
+--     	SET Environment.Variable.user_details[2]	= InputRoot.JSON.Data.Item[1];
+--     	SET Environment.Variable.user_details[3]	= InputRoot.JSON.Data.Item[2];
+--     	SET Environment.Variable.user_details[4]	= InputRoot.JSON.Data.Item[3];
+--     	SET Environment.Variable.user_details[5]	= InputRoot.JSON.Data.Item[4];
+--     	SET Environment.Variable.user_details[6]	= InputRoot.JSON.Data.Item[5];
+     	--SET Environment.VARIABLE.DATA2	= Environment;
+		CREATE FIELD OutputRoot.XMLNSC.user_details;
+		DECLARE OUTPUT REFERENCE TO OutputRoot.XMLNSC.user_details;
+        SET OUTPUT.user_details[1]	= Environment.Variable;   
+        SET OUTPUT.user_details[2]	= InputRoot.JSON.Data.user_details.Item[1];
+     	SET OUTPUT.user_details[3]	= InputRoot.JSON.Data.user_details.Item[2];
+     	SET OUTPUT.user_details[4]	= InputRoot.JSON.Data.user_details.Item[3];
+     	SET OUTPUT.user_details[5]	= InputRoot.JSON.Data.user_details.Item[4];
+     	SET OUTPUT.user_details[6]	= InputRoot.JSON.Data.user_details.Item[5];
+        
+        
+		SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueManagerName = QMAN_NAME;
+		SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueName = Q_NAME1;
+		PROPAGATE TO TERMINAL 'out' DELETE NONE;
+		
+		SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueManagerName = QMAN_NAME;
+		SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueName = Q_NAME2;
+		PROPAGATE TO TERMINAL 'out';
+	
+		
+--		 DECLARE MYUNIQE_ID CHARACTER '';
+--		 SET MYUNIQE_ID = REPLACE(UUIDASCHAR,'-','');
+--		 DECLARE Application_NAME CHARACTER 'SENARIO_HTTP';
+--		 DECLARE MSGFlow_NAME CHARACTER 'HTTP_FLOW';
+--		 DECLARE Inputpayload CHARACTER CAST(ASBITSTREAM(InputRoot.JSON.Data CCSID 1208 ENCODING 546) AS CHARACTER CCSID 1208 ENCODING 546);
+--		 PASSTHRU('INSERT INTO LOG_STATUS (CORRELATION_ID, APPLICATION_NAME, MESSAGEFLOW_NAME, LOG_PAYLOAD,CREATED_AT,PAYLOAD_AT)VALUES (?, ?, ?,?, CURRENT_TIMESTAMP,?)',MYUNIQE_ID, Application_NAME, MSGFlow_NAME,Inputpayload,'FILEREAD_InputPayload');
+--		PROPAGATE TO TERMINAL 'out';
+--		
+--		 DECLARE MY_ID CHARACTER '';
+--		 SET MY_ID = REPLACE(UUIDASCHAR,'-','');
+--		 DECLARE App_NAME CHARACTER 'SENARIO_HTTP';
+--		 DECLARE MSGFW_NAME CHARACTER 'HTTP_FLOW';
+--		 DECLARE Outputpayload CHARACTER CAST(ASBITSTREAM(OUTPUT CCSID 1208 ENCODING 546) AS CHARACTER CCSID 1208 ENCODING 546);
+--		 PASSTHRU('INSERT INTO LOG_PAYLOADS (CORRELATION_ID, APPLICATION_NAME, MESSAGEFLOW_NAME, LOG_PAYLOAD,CREATED_AT,PAYLOAD_AT)VALUES (?, ?, ?,?, CURRENT_TIMESTAMP,?)',MY_ID, App_NAME, MSGFW_NAME,Outputpayload,'MQ_OutputPayload');
+--		 PROPAGATE TO TERMINAL 'out';
+		 
+		 SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueManagerName = QMAN_NAME;
+		 SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueName = Q_INNAME;
+		 PROPAGATE TO TERMINAL 'out1';
+	END;
+END MODULE;

@@ -1,0 +1,29 @@
+DECLARE FILEDIR_2 EXTERNAL CHARACTER '';
+DECLARE FILEDATA_2 EXTERNAL CHARACTER '';
+CREATE COMPUTE MODULE FTP_FLOW_Compute2
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+	DECLARE Enref REFERENCE TO Environment.Variable.Data.fileRecords.Item[1];
+	DECLARE Inref REFERENCE TO InputRoot.JSON.Data.Item[1];
+	CREATE FIELD OutputRoot.JSON.Data;
+	DECLARE Outref REFERENCE TO OutputRoot.JSON.Data;
+	DECLARE I INTEGER 1;
+--	WHILE LASTMOVE (Enref) DO
+--		IF Enref.Item[1] = Inref.id THEN
+--			SET Outref.Item[I].postId	= Inref.postId;
+--			SET Outref.Item[I].id	    = Inref.id;
+--			SET Outref.Item[I].name	    = Inref.name;
+--			SET Outref.Item[I].email    = Inref.email;
+--			SET Outref.Item[I].body	    = Inref.body;
+--		SET I= 1+I;
+--		MOVE Enref NEXTSIBLING ;
+--		END IF;
+--		MOVE Inref NEXTSIBLING;  
+--	END WHILE;
+	
+	SET OutputLocalEnvironment.Destination.File.Directory	= FILEDIR_2;
+	SET OutputLocalEnvironment.Destination.File.Name =	FILEDATA_2;
+	RETURN FALSE;
+	END;
+	
+END MODULE;

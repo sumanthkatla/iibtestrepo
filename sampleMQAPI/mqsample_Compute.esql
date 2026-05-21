@@ -1,0 +1,11 @@
+
+
+CREATE COMPUTE MODULE mqsample_Compute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		
+		SET OutputRoot = InputRoot;
+		
+		SET OutputRoot.XMLNSC	=	InputRoot.JSON.Data;
+	END;
+END MODULE;
