@@ -1,0 +1,12 @@
+
+DECLARE HTTPREQ_URL1 EXTERNAL CHARACTER '';
+CREATE COMPUTE MODULE FTP_FLOW_Compute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		
+		 SET Environment.Variable.Data	= InputRoot.JSON.Data;
+		
+	     SET OutputLocalEnvironment.Destination.HTTP.RequestLine.Method = 'GET';
+		 SET OutputLocalEnvironment.Destination.HTTP.RequestURL	= 	HTTPREQ_URL1;
+	END;
+END MODULE;

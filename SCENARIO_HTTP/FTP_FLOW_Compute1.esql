@@ -1,0 +1,39 @@
+DECLARE FILEDIR_1 EXTERNAL CHARACTER '';
+DECLARE FILEDATA_1 EXTERNAL CHARACTER '';
+DECLARE Q_MANGER EXTERNAL CHARACTER '';
+DECLARE Q_NAME EXTERNAL CHARACTER '';
+DECLARE HTTPREQ_2 EXTERNAL CHARACTER '';
+DECLARE FILELOG EXTERNAL CHARACTER '';
+DECLARE FILELOG_N EXTERNAL CHARACTER '';
+
+CREATE COMPUTE MODULE FTP_FLOW_Compute1
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+	DECLARE TOTAL_REC,SUCCESS_REC,FAILURE_REC INTEGER '';
+	SET	TOTAL_REC	= CARDINALITY(InputRoot.JSON.Data.Item[]);
+	SET OutputRoot.JSON.Data.Item[] =SELECT O.userId,O.id,O.title,O.completed FROM InputRoot.JSON.Data.Item[] AS O WHERE O.completed = 'true';
+    SET SUCCESS_REC	= CARDINALITY (OutputRoot.JSON.Data.Item[]);
+	
+	SET OutputLocalEnvironment.Destination.File.Directory	= FILEDIR_1;
+	SET OutputLocalEnvironment.Destination.File.Name =	FILEDATA_1;
+	PROPAGATE TO TERMINAL 'out';
+	
+	SET OutputRoot.JSON.Data.Item[] =SELECT O.userId,O.id,O.title,O.completed FROM InputRoot.JSON.Data.Item[] AS O WHERE O.completed = 'false';
+	SET	FAILURE_REC	= CARDINALITY(OutputRoot.JSON.Data.Item[]);
+	SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueManagerName = Q_MANGER;
+	SET OutputLocalEnvironment.Destination.MQ.DestinationData.queueName = Q_NAME;
+	PROPAGATE TO TERMINAL 'out1';
+	
+  
+    SET OutputRoot.DFDL.FTP_DFDL.record[1].TOTAL_REC = TOTAL_REC;
+    SET OutputRoot.DFDL.FTP_DFDL.record[1].SUCCESS_REC =SUCCESS_REC;
+    SET OutputRoot.DFDL.FTP_DFDL.record[1].FAILURE_REC = FAILURE_REC;
+    SET OutputLocalEnvironment.Destination.File.Directory	= FILELOG;
+	SET OutputLocalEnvironment.Destination.File.Name =	FILELOG_N;
+	PROPAGATE TO TERMINAL 'out';
+  
+	SET OutputLocalEnvironment.Destination.HTTP.RequestLine.Method = 'GET';
+	SET OutputLocalEnvironment.Destination.HTTP.RequestURL	= 	HTTPREQ_2;
+	PROPAGATE TO TERMINAL 'out2';
+	END;
+END MODULE;
